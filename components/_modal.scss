@@ -1,0 +1,220 @@
+// src/styles/components/_modal.scss
+
+// Tự động khóa cuộn trang nền khi có bất kỳ Modal/Drawer nào đang mở
+:root:has(.modal.is-open) {
+  overflow: hidden;
+}
+
+.modal {
+  // Kế thừa token toàn cục từ _project.scss, có sẵn giá trị dự phòng
+  --modal-bg: var(--color-surface, #ffffff);
+  --modal-surface: var(--color-bg-subtle, #f8fafc);
+  --modal-text: var(--color-text, #0f172a);
+  --modal-muted: var(--color-text-muted, #64748b);
+  --modal-border: var(--color-border, rgba(15, 23, 42, 0.1));
+  --modal-radius: var(--radius-lg, 12px);
+  --modal-padding: 1.25rem;
+  --modal-width: 28rem; // 448px — chuẩn cho Dialog thông thường
+  --modal-backdrop: rgba(15, 23, 42, 0.55);
+  --modal-shadow:
+    0 20px 25px -5px rgba(15, 23, 42, 0.18),
+    0 8px 10px -6px rgba(15, 23, 42, 0.1);
+  --modal-z: 1000;
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--modal-z);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: var(--modal-backdrop);
+  backdrop-filter: blur(2px);
+
+  // Trạng thái đóng mặc định
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s ease;
+
+  // Trạng thái mở
+  &.is-open,
+  &[data-open="true"] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+
+    .modal__panel {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+  }
+
+  // Khung nội dung chính (Dùng chung cho cả Dialog và Drawer)
+  &__panel {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--modal-width);
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    background-color: var(--modal-bg);
+    color: var(--modal-text);
+    border: 1px solid var(--modal-border);
+    border-radius: var(--modal-radius);
+    box-shadow: var(--modal-shadow);
+    overflow: hidden;
+
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+    transition:
+      transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.2s ease;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem var(--modal-padding);
+    border-bottom: 1px solid var(--modal-border);
+    flex-shrink: 0;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--modal-text);
+  }
+
+  // Nút đóng tối giản tích hợp sẵn (cũng có thể thay bằng .btn.btn--ghost.btn--icon)
+  &__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    margin-right: -0.375rem;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm, 6px);
+    background: transparent;
+    color: var(--modal-muted);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+
+    &:hover {
+      background-color: var(--modal-surface);
+      color: var(--modal-text);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary, #2563eb);
+      outline-offset: 2px;
+    }
+  }
+
+  // Nội dung tự cuộn bên trong khi dài, giữ cố định header và footer
+  &__body {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--modal-padding);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--modal-muted);
+
+    > p:first-child {
+      margin-top: 0;
+    }
+
+    > p:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    padding: 0.875rem var(--modal-padding);
+    border-top: 1px solid var(--modal-border);
+    background-color: var(--modal-surface);
+    flex-shrink: 0;
+  }
+
+  // ========================================================================
+  // 1. BIẾN THỂ KÍCH THƯỚC DIALOG
+  // ========================================================================
+  &--sm {
+    --modal-width: 22rem; // 352px — Hộp thoại xác nhận xóa / cảnh báo ngắn
+  }
+
+  &--lg {
+    --modal-width: 42rem; // 672px — Form nhiều cột / xem trước dữ liệu
+  }
+
+  &--xl {
+    --modal-width: 56rem; // 896px — Chi tiết bản ghi / trình chỉnh sửa lớn
+  }
+
+  // ========================================================================
+  // 2. BIẾN THỂ NGĂN KÉO TRƯỢT (DRAWER)
+  // ========================================================================
+  &--drawer {
+    --modal-width: 26rem; // 416px
+    justify-content: flex-end;
+    align-items: stretch;
+    padding: 0;
+
+    .modal__panel {
+      height: 100%;
+      max-height: 100vh;
+      max-height: 100dvh;
+      border-radius: 0;
+      border-top: none;
+      border-right: none;
+      border-bottom: none;
+      transform: translateX(100%);
+    }
+  }
+
+  // Ngăn kéo trượt từ cạnh trái (Menu điều hướng mobile / Bộ lọc)
+  &--drawer-left {
+    justify-content: flex-start;
+
+    .modal__panel {
+      border-left: none;
+      border-right: 1px solid var(--modal-border);
+      transform: translateX(-100%);
+    }
+  }
+
+  // Ngăn kéo trượt từ cạnh dưới (Bottom Sheet trên màn hình điện thoại)
+  &--drawer-bottom {
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+
+    .modal__panel {
+      max-width: 100%;
+      max-height: 85vh;
+      max-height: 85dvh;
+      border-left: none;
+      border-right: none;
+      border-bottom: none;
+      border-radius: var(--modal-radius) var(--modal-radius) 0 0;
+      transform: translateY(100%);
+    }
+  }
+}
